@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Now Playing Overlay</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="youtube-now-playing-container">
+        <div id="video-title"></div>
+        <div id="channel-name"></div>
+    </div>
+
+    <script>
+        const videoTitleElement = document.getElementById('video-title');
+        const channelNameElement = document.getElementById('channel-name');
+
+        async function fetchYouTubeData() {
+            try {
+                const response = await fetch('youtube_data.json?' + new Date().getTime()); // Add cache-buster
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+                videoTitleElement.textContent = data.videoTitle || 'No video playing';
+                channelNameElement.textContent = data.channelName || 'No channel info';
+            } catch (error) {
+                console.error('Error fetching YouTube data:', error);
+                videoTitleElement.textContent = 'Error loading video title';
+                channelNameElement.textContent = 'Error loading channel name';
+            }
+        }
+
+        // Fetch data initially
+        fetchYouTubeData();
+
+        // Refresh data every 5 seconds
+        setInterval(fetchYouTubeData, 5000);
+    </script>
+</body>
+</html>
